@@ -1,7 +1,7 @@
 # Features TODO — no spec written yet
 
 **Created:** 2026-09-14
-**Updated:** 2026-11-02
+**Updated:** 2026-11-30
 **Maintainer:** Brennen L.
 
 Everything here is a known, wanted piece of the HR System that does **not** have a
@@ -26,6 +26,19 @@ ownership to the server, reads only, plus the API client and dev proxy (W45.1) �
 Validation of `POST /members` (W45.3.2) · Test runner (W45.4).
 "Complete the REST surface" merged in PR #10.
 
+## Picked up in W49 (moved to `W49/`)
+
+Validate `PUT` / `move` / `move-team` / `add-role` bodies (W49.2.1) · Server
+route tests (W49.2.2) · CI: typecheck, test and build on every PR (W49.1.2).
+
+## Raised during W49 planning
+
+| Feature | Phase | Size | FE | BE | DevOps |
+|---|:--:|:--:|:--:|:--:|:--:|
+| `getCycles` doesn't report self-references (found in W45.4; 2 `todo` tests mark it) | 1 | 1 | 1 | 2 | 1 |
+| Run `npm run lint` once, fix or baseline the result, then add it to CI | 1 | 1 | 2 | 1 | 2 |
+| `dist/` is committed to the repo; remove it and add it to `.gitignore` | 4 | 1 | 1 | 1 | 2 |
+
 ## Follow-ups raised by W45 specs
 
 | Feature | Phase | Size | FE | BE | DevOps |
@@ -33,7 +46,6 @@ Validation of `POST /members` (W45.3.2) · Test runner (W45.4).
 | Route drag / delete / edit through the API and reconcile with the response | 2 | 2 | 3 | 2 | 1 |
 | Frontend logs in and out via `POST /api/login` / `/api/logout` (one source of truth for sessions) | 2 | 2 | 3 | 2 | 1 |
 | Per-route actions on the server, e.g. `requireAuth("delete")` | 2 | 1 | 1 | 2 | 1 |
-| Validate `PUT` / `move` / `move-team` / `add-role` bodies with the W45.3.2 helper | 2 | 1 | 1 | 3 | 1 |
 | Mount `server/routes/emailAuth.ts`, and stop `src/main.tsx` importing `server/EmailAuth.tsx` | 2 | 1 | 2 | 2 | 1 |
 | Server-side search: `GET /api/members?role=…&team=…` reusing `filterMembers` | 2 | 1 | 1 | 2 | 1 |
 | Sort controls and filters saved in URL query params | 1 | 1 | 3 | 1 | 1 |
