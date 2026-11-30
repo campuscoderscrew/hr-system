@@ -1,13 +1,14 @@
 import React, { createContext, useMemo, useState } from "react";
 
-import NavBar from "@src/components/navbar";
-import { OperationsSectorLayout } from "../components/SpreadsheetLayout";
-import type { Membership } from "../../utils/model/types";
-import { members as initialMembers } from "../../utils/model/data";
+import type { Department, Membership, OperationsSector, Team } from "@utils/model/types";
+import { members as initialMembers } from "@utils/model/data";
 import { buildOrganization } from "@utils/model/organization";
 
-import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
-import { removeMemberDeep } from "../../utils/model/operations";
+import { currentPositions, removeMemberDeep } from "@utils/model/operations";
+
+import NavBar from "@src/components/NavBar";
+import { OperationsSectorLayout } from "@src/components/SpreadsheetLayout";
+import ConfirmDeleteModal from "@src/components/ConfirmDeleteModal";
 
 const formatMonth = (date: Date) =>
   date.toLocaleDateString("en-US", {
@@ -88,18 +89,18 @@ export default function Members() {
     )!,
   };
 
-  const department = {
-    name: "Development Department",
+  const department: Department = {
+    name: "Development",
     abbreviation: "Dev",
     members: appMembers,
     teams: [team, nonDevTeam, team],
-  } as Department;
+  };
 
-  const sector = {
+  const sector: OperationsSector = {
     name: "Development Operations",
     departments: [department, department],
     leadership: appMembers,
-  } as OperationsSector;
+  };
 
   const handleMoveTeamAPI = async (
     email: string,
@@ -157,6 +158,7 @@ export default function Members() {
               // OperationsSectorsLayouts down to TeamsLayouts will have this prop
               onMembersChange={setAppMembers}
               handleMoveTeamAPI={handleMoveTeamAPI}
+              onRequestDelete={(member) => {}} // TODO: Fill with actual method
             />
           );
         })}

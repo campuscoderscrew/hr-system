@@ -11,6 +11,7 @@ import { members } from "../utils/model/data";
 import cors from "cors"
 import {
   addRole,
+  currentPositions,
   moveMember,
   moveMemberToTeam,
   removeMemberDeep,
@@ -122,8 +123,8 @@ api.post("/login", (req: Request, res: Response) => {
   if (verifyCredentials(credentials)) {
     // Save user data to the session to keep them logged in
     req.session.user = {
-      username: credentials.Username,
-      userType: credentials.UserType,
+      username: credentials.username,
+      userType: credentials.usertype,
     };
     res.status(200).json({ message: "Login successful!" });
   } else {
