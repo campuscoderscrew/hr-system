@@ -33,7 +33,9 @@ function describeTenure(member: Membership): string {
 }
 
 export default function Members() {
-  const [appMembers, setAppMembers] = useState<Membership[]>(initialMembers);
+  const [appMembers, setAppMembers] = useState<Membership[]>(
+    Array.from(initialMembers),
+  );
   const orgTree = useMemo(() => buildOrganization(appMembers), [appMembers]);
 
   const [pendingDelete, setPendingDelete] = useState<Membership | null>(null);
