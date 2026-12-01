@@ -29,7 +29,9 @@ Validation of `POST /members` (W45.3.2) · Test runner (W45.4).
 ## Picked up in W49 (moved to `W49/`)
 
 Validate `PUT` / `move` / `move-team` / `add-role` bodies (W49.2.1) · Server
-route tests (W49.2.2) · CI: typecheck, test and build on every PR (W49.1.2).
+route tests (W49.2.2) · CI: typecheck, test and build on every PR (W49.1.2) ·
+Frontend logs in and out through the server, plus `GET /api/session` (W49.3.1–3.2) ·
+Drag & drop through the API with rollback (W49.3.3; delete, edit and add-role still to do).
 
 ## Raised during W49 planning
 
@@ -43,8 +45,7 @@ route tests (W49.2.2) · CI: typecheck, test and build on every PR (W49.1.2).
 
 | Feature | Phase | Size | FE | BE | DevOps |
 |---|:--:|:--:|:--:|:--:|:--:|
-| Route drag / delete / edit through the API and reconcile with the response | 2 | 2 | 3 | 2 | 1 |
-| Frontend logs in and out via `POST /api/login` / `/api/logout` (one source of truth for sessions) | 2 | 2 | 3 | 2 | 1 |
+| Route delete / edit / add-role through the API and reconcile with the response (drag is W49.3.3) | 2 | 2 | 3 | 2 | 1 |
 | Per-route actions on the server, e.g. `requireAuth("delete")` | 2 | 1 | 1 | 2 | 1 |
 | Mount `server/routes/emailAuth.ts`, and stop `src/main.tsx` importing `server/EmailAuth.tsx` | 2 | 1 | 2 | 2 | 1 |
 | Server-side search: `GET /api/members?role=…&team=…` reusing `filterMembers` | 2 | 1 | 1 | 2 | 1 |
