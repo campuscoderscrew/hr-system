@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import { currentPositions, type Membership } from "@utils/model/types.ts";
+import { type Membership } from "@utils/model/types.ts";
 import { makeMember, makePosition } from "@utils/model/testing/fixtures";
 import {
   addRole,
+  currentPositions,
   getCycles,
   moveMember,
   moveMemberToTeam,
@@ -323,13 +324,13 @@ describe("`updateMember` works as expected", () => {
 
   //``updateMember` does not prevent an empty `emails` from being pass
   // Bug causes all supervisor references to the updated member to be `undefined`
-  test.todo("Prevents setting a member with empty emails", () => {
+  test("Prevents setting a member with empty emails", () => {
     const updateStatus = updateMember(members, "shared_supervisor@gmail.com", {
       name: "NEW_SHARED_SUPERVISOR",
       emails: [],
     });
 
-    expect(updateStatus?.updated.emails).not.toHaveLength(0);
+    expect(updateStatus).toBeNull();
   });
 
   test("Updating supervisor does not break references", () => {
@@ -434,7 +435,7 @@ describe("`getCycles` works as expected", () => {
   });
 
   // self-supervising members are not properly marked
-  test.todo("Member supervising themself returns themself", () => {
+  test("Member supervising themself returns themself", () => {
     const A = makeMember({ positionHistory: [] });
     A.positionHistory = [makePosition({ supervisor: [A.name, A.emails[0]] })];
 
