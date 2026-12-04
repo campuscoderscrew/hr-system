@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { currentPositions } from "@utils/model/types";
+import { currentPositions } from "@utils/model/operations.ts";
 import { makeMember, makePosition } from "./testing/fixtures";
 
 test("`currentPositions` returns only current position", () => {

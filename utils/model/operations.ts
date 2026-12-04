@@ -9,7 +9,7 @@ export function currentPositions(member: Membership): Position[] {
  * Determines all cyclic supervisor relationships in linear time using Tarjan's
  * Strongly Connected Components Algorithm
  * @param members List of members to check for cycles
- * @returns A list of cycles. Each cycle is another list that contains the 
+ * @returns A list of cycles. Each cycle is another list that contains the
  * member indices that create a cycle
  */
 function getCycles(members: Membership[]): number[][] {
@@ -39,7 +39,21 @@ function getCycles(members: Membership[]): number[][] {
     graph.set(i, edges);
   });
 
-  return tarjan(graph).filter((path) => path.length > 1);
+  // Tarjan's algorithm mark any SCC of length 1 as cycles, even if it is not self-referencing
+  // Prunes out non-self references
+  const sccs = tarjan(graph);
+  const cycles = sccs.reduce((acc, path) => {
+    // SCC of at least 2 members; definite cycle
+    if (path.length > 1) return [...acc, path];
+
+    // Checks if SCC is self-referencing
+    const [vertex] = path;
+    if (graph.get(vertex)?.includes(vertex)) return [...acc, path];
+
+    return acc;
+  }, [] as number[][]);
+
+  return cycles
 }
 
 /**
@@ -154,7 +168,9 @@ function moveMemberToTeam(
 
   // Close out only the specified position
   const now = new Date();
-  const oldPosition = currentPositions(member).find((position) => position.role === oldRole);
+  const oldPosition = currentPositions(member).find(
+    (position) => position.role === oldRole,
+  );
   if (!oldPosition) return null;
   oldPosition.endDate = now;
   member.positionHistory.push({ role: newRole, startDate: now, supervisor });
@@ -229,7 +245,10 @@ function findReferencesTo(
     // A member's reference to themselves is not "someone else"
     if (member === target) continue;
     for (const position of member.positionHistory) {
-      if (position.supervisor && targetEmails.includes(position.supervisor[1])) {
+      if (
+        position.supervisor &&
+        targetEmails.includes(position.supervisor[1])
+      ) {
         references.push({ member, position, kind: "supervisor" });
       }
     }
@@ -269,7 +288,9 @@ function removeMemberDeep(
     return { removed: null, clearedReferences: 0, affectedMembers: 0 };
   }
 
-  const current = references.filter(({ position }) => position.endDate === undefined);
+  const current = references.filter(
+    ({ position }) => position.endDate === undefined,
+  );
   current.forEach(({ position }) => {
     delete position.supervisor;
   });
@@ -307,6 +328,9 @@ function updateMember(
   email: string,
   edits: MemberEdits,
 ): { updated: Membership; updatedReferences: number } | null {
+  // Prevents empty emails; members with no emails can never be referenced
+  if (edits.emails?.length === 0) return null;
+
   const member = members.find((member) => member.emails.includes(email));
   if (!member) return null;
 
@@ -319,7 +343,8 @@ function updateMember(
   const [name, primaryEmail] = [member.name, member.emails[0]];
   const stale = references.filter(
     ({ position }) =>
-      position.supervisor?.[0] !== name || position.supervisor?.[1] !== primaryEmail,
+      position.supervisor?.[0] !== name ||
+      position.supervisor?.[1] !== primaryEmail,
   );
   // A fresh tuple per position, so no two positions share one mutable array
   stale.forEach(({ position }) => {

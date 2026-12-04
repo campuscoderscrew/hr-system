@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import {
-  currentPositions,
   type Membership,
   type Position,
 } from "@utils/model/types.ts";
