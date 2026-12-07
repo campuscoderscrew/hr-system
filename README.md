@@ -26,13 +26,18 @@ npm install
 
 ### Development
 
-Start the development server with HMR:
+Start Vite and the Express API together:
 
 ```bash
-npm run dev
+npm run dev:all
 ```
 
-Your application will be available at `http://localhost:5173`.
+Open `http://localhost:5173`. Vite forwards `/api` requests to Express on port
+3000. The terminal labels output as `frontend` or `api`. Press Ctrl+C to stop
+both processes.
+
+Run `npm run dev` for Vite alone or `npm run server` for Express alone. Vite
+reloads frontend changes automatically. Restart Express after changing server code.
 
 ## Building for Production
 
