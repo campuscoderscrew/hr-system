@@ -1,3 +1,4 @@
+import { currentPositions } from "@utils/model/operations";
 import {
   isTeamLead,
   type Cluster,
@@ -8,8 +9,7 @@ import {
   type Position,
   type SectorNames,
   type Team,
-} from "./types.ts";
-import { currentPositions } from "./operations.ts";
+} from "@utils/model/types";
 
 export function buildOrganization(members: Membership[]): OperationsSector[] {
   // Maps indices of operation sectors, departments, and clusters for faster lookup

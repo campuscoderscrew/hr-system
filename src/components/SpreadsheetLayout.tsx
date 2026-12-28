@@ -47,103 +47,95 @@ const TeamLayout = (
   const canDelete = can(currentUser?.usertype, "delete");
   const canViewContact = can(currentUser?.usertype, "viewContact");
 
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+
+    // Only appropriate users may edit
+    if (!can(currentUser?.usertype, "edit")) return;
+
+    const payloadStr = e.dataTransfer.getData("application/json");
+    if (!payloadStr) return;
+
+    const payload = JSON.parse(payloadStr);
+
+    // 1. Guard against duplicate positions (already on the team)
+    const isAlreadyOnTeam = team.members.some((m) =>
+      m.emails.includes(payload.email),
+    );
+    if (isAlreadyOnTeam) {
+      alert("This member is already on the destination team.");
+      return;
+    }
+
+    // 2. Guard against board members joining development teams
+    const isBoardMember =
+      payload.oldRole === "President" || payload.oldRole === "Vice President";
+    if (isBoardMember && departmentName === "Development") {
+      alert("Board-level roles cannot be transferred to a development team.");
+      return;
+    }
+
+    // 3. Guard against moving a team lead (decided to block to prevent orphan teams)
+    // Assuming you pass `isTeamLead` in the drag payload, or look it up here
+    if (payload.isTeamLead) {
+      alert("Cannot move a team lead. Reassign the team lead position first.");
+      return;
+    }
+
+    console.log("Incoming transfer request:", payload, "to team:", team.name);
+
+    // 4. Find the actual member and position objects from your global state
+    const member = members.find((m) => m.emails.includes(payload.email));
+    if (!member) return;
+
+    const positions = currentPositions(member);
+    const fromPosition = positions.find((p) => p.role === payload.oldRole);
+    if (!fromPosition) return;
+
+    // 5. Construct the destination object
+    const destination = {
+      department: departmentName,
+      team: team.name,
+    };
+
+    // 6. Fix scope for newSupervisor
+    const newSupervisor = team.teamLead
+      ? ([team.teamLead.name, team.teamLead.emails[0]] as [string, string])
+      : undefined;
+
+    // 7. Copy the array so React knows to re-render, then apply the mutation
+    const nextMembers = [...members];
+    moveMemberToTeam(
+      nextMembers,
+      payload.email,
+      payload.oldRole,
+      payload.oldRole,
+      newSupervisor,
+    );
+
+    // 8. Push the new array into React state
+    onMembersChange(nextMembers);
+  };
+
   return (
     <div
       className={cn(
         "flex flex-col divide-y",
         "bg-neutral-50 rounded-lg shadow-md overflow-hidden",
-        "[&_span]:px-4 [&_span]:py-2 [&_span]:-mx-[2px]",
+        "[&_span]:px-4 [&_span]:py-2 [&_span]:-mx-0.5",
         className,
       )}
 
       /* Drag and drop handlers */
       onDragOver={(e) => e.preventDefault()} // Required to allow dropping
-      onDrop={(e) => {
-        e.preventDefault();
-
-        // Only appropriate users may edit
-        if (!can(currentUser?.usertype, "edit")) return;
-
-        const payloadStr = e.dataTransfer.getData("application/json");
-        if (!payloadStr) return;
-
-        const payload = JSON.parse(payloadStr);
-
-        // 1. Guard against duplicate positions (already on the team)
-        const isAlreadyOnTeam = team.members.some((m) =>
-          m.emails.includes(payload.email),
-        );
-        if (isAlreadyOnTeam) {
-          alert("This member is already on the destination team.");
-          return;
-        }
-
-        // 2. Guard against board members joining development teams
-        const isBoardMember =
-          payload.oldRole === "President" ||
-          payload.oldRole === "Vice President";
-        if (isBoardMember && departmentName === "Development") {
-          alert(
-            "Board-level roles cannot be transferred to a development team.",
-          );
-          return;
-        }
-
-        // 3. Guard against moving a team lead (decided to block to prevent orphan teams)
-        // Assuming you pass `isTeamLead` in the drag payload, or look it up here
-        if (payload.isTeamLead) {
-          alert(
-            "Cannot move a team lead. Reassign the team lead position first.",
-          );
-          return;
-        }
-
-        console.log(
-          "Incoming transfer request:",
-          payload,
-          "to team:",
-          team.name,
-        );
-
-        // 4. Find the actual member and position objects from your global state
-        const member = members.find((m) => m.emails.includes(payload.email));
-        if (!member) return;
-
-        const positions = currentPositions(member);
-        const fromPosition = positions.find((p) => p.role === payload.oldRole);
-        if (!fromPosition) return;
-
-        // 5. Construct the destination object
-        const destination = {
-          department: departmentName,
-          team: team.name,
-        };
-
-        // 6. Fix scope for newSupervisor
-        const newSupervisor = team.teamLead
-          ? ([team.teamLead.name, team.teamLead.emails[0]] as [string, string])
-          : undefined;
-
-        // 7. Copy the array so React knows to re-render, then apply the mutation
-        const nextMembers = [...members];
-        moveMemberToTeam(
-          nextMembers,
-          payload.email,
-          payload.oldRole,
-          payload.oldRole,
-          newSupervisor,
-        );
-
-        // 8. Push the new array into React state
-        onMembersChange(nextMembers);
-      }}
+      onDrop={handleDrop}
     >
       {/* Table header */}
       <span className="bg-purple-100">{team.name}</span>
 
       {/* Development-team stats — only shown for development teams */}
       {team.kind === "development" && (
-        <div className="flex gap-[2px] divide-x bg-purple-50">
+        <div className="flex gap-0.5 divide-x bg-purple-50">
           {team.availabilityRule && (
             <span>
               Availability: {team.availabilityRule.comparator}{" "}
@@ -163,7 +155,7 @@ const TeamLayout = (
         </div>
       )}
 
-      <div className="flex gap-[2px] divide-x">
+      <div className="flex gap-0.5 divide-x">
         {team.members.map((member: Membership, index: number) => {
           // Assumes roles and supervisors are of same length with corresponding entries
           const positions = currentPositions(member);
@@ -176,7 +168,7 @@ const TeamLayout = (
           return (
             <div
               key={`member-${index}-${member.emails[0]}`}
-              className={cn("flex divide-y")}
+              className="flex divide-y"
             >
               <div
                 className={cn(

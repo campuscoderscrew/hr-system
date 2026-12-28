@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { currentPositions } from "@utils/model/types";
-import { makeMember, makePosition } from "./testing/fixtures";
+import { currentPositions } from "@utils/model/operations";
+import { makeMember, makePosition } from "@utils/model/testing/fixtures";
 
 test("`currentPositions` returns only current position", () => {
   const member = makeMember({

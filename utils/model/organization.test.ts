@@ -1,9 +1,5 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import {
-  currentPositions,
-  type Membership,
-  type Position,
-} from "@utils/model/types.ts";
+import { type Membership, type Position } from "@utils/model/types.ts";
 import { buildOrganization } from "@utils/model/organization.ts";
 import { makeMember, makePosition } from "@utils/model/testing/fixtures.ts";
 

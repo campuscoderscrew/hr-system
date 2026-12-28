@@ -1,4 +1,9 @@
-import type { Membership, Position, Role, SupervisorRef } from "./types";
+import type {
+  Membership,
+  Position,
+  Role,
+  SupervisorRef,
+} from "@utils/model/types";
 
 // Positions a member currently holds (those with no endDate).
 export function currentPositions(member: Membership): Position[] {
@@ -9,7 +14,7 @@ export function currentPositions(member: Membership): Position[] {
  * Determines all cyclic supervisor relationships in linear time using Tarjan's
  * Strongly Connected Components Algorithm
  * @param members List of members to check for cycles
- * @returns A list of cycles. Each cycle is another list that contains the 
+ * @returns A list of cycles. Each cycle is another list that contains the
  * member indices that create a cycle
  */
 function getCycles(members: Membership[]): number[][] {
@@ -51,54 +56,73 @@ function tarjan(graph: Map<number, number[]>): number[][] {
   let index = 0;
   const stack: number[] = [];
 
-  const order = Array(graph.size).fill(-1); // Visit order of node `i`
-  const lowest = Array(graph.size).fill(-1); // Minimum number of vertcies reachable from `i`
+  // Visit order of node `i`
+  const order = Array(graph.size).fill(-1);
 
-  // Whether vertex `i` has been visited, though it may not be processed yet
+  // The lowest node reachable from node `i`
+  // SCCs are tracked by the lowest node that can be reached
+  const lowLink = Array(graph.size).fill(-1);
+
+  // Whether node `i` has been visited
   const visited = Array(graph.size).fill(false);
 
-  // Whether vertex `i` has been processed in the depth-first search
+  // Whether node `i` has all edges fully traversed in DFS
   const processed = Array(graph.size).fill(false);
 
   // Strongly connect commponents
   const sccs: number[][] = [];
 
-  function strongConnect(vertex: number) {
-    order[vertex] = lowest[vertex] = index;
+  function strongConnect(node: number) {
+    // Assigns vertex with the next index
+    order[node] = lowLink[node] = index;
     index++;
-    visited[vertex] = true;
-    stack.push(vertex);
 
-    const neighbors = graph.get(vertex) ?? [];
+    // Marks node as visited and allows it to be tracked as part of a SCC
+    visited[node] = true;
+    stack.push(node);
+
+    // Performs DFS
+    const neighbors = graph.get(node) ?? [];
     for (const neighbor of neighbors) {
+      // Recurses and inherits the lowest node in the SCC
       if (!visited[neighbor]) {
         strongConnect(neighbor);
-        lowest[vertex] = Math.min(lowest[vertex], lowest[neighbor]);
-      } else if (!processed[neighbor]) {
-        lowest[vertex] = Math.min(lowest[vertex], order[neighbor]);
+        lowLink[node] = Math.min(lowLink[node], lowLink[neighbor]);
       }
+
+      // `neighbor` in the current SCC; inherit its lowest node
+      else if (!processed[neighbor]) {
+        lowLink[node] = Math.min(lowLink[node], order[neighbor]);
+      }
+
+      // Processed neighbors are removed from the graph to prevent tracking
+      // already completed SCCs
     }
 
-    processed[vertex] = true;
-    if (lowest[vertex] === order[vertex]) {
-      // Retrieves all vertices of a strongly connected component
-      const scc: number[] = [];
-      let sccVertex = stack.pop();
+    // Upon finishing DFS, the node is part of a complete SCC and is removed
+    // from the graph for comparison
+    processed[node] = true;
 
-      while (sccVertex !== vertex && sccVertex != undefined) {
-        scc.push(sccVertex);
-        sccVertex = stack.pop();
+    // If the node is the lowest node of its SCC, the SCC is complete
+    if (lowLink[node] === order[node]) {
+      // Retrieves all nodes of a strongly connected component
+      const scc: number[] = [];
+      let sccNode = stack.pop();
+
+      while (sccNode !== node && sccNode != undefined) {
+        scc.push(sccNode);
+        sccNode = stack.pop();
       }
 
-      sccVertex != undefined && scc.push(sccVertex);
+      sccNode !== undefined && scc.push(sccNode);
       sccs.push(scc);
     }
   }
 
   // Tarjan's Algorithm main loop
-  for (let vertex = 0; vertex < graph.size; vertex++) {
-    if (visited[vertex]) continue;
-    strongConnect(vertex);
+  for (let node = 0; node < graph.size; node++) {
+    if (visited[node]) continue;
+    strongConnect(node);
   }
 
   return sccs;
@@ -154,7 +178,9 @@ function moveMemberToTeam(
 
   // Close out only the specified position
   const now = new Date();
-  const oldPosition = currentPositions(member).find((position) => position.role === oldRole);
+  const oldPosition = currentPositions(member).find(
+    (position) => position.role === oldRole,
+  );
   if (!oldPosition) return null;
   oldPosition.endDate = now;
   member.positionHistory.push({ role: newRole, startDate: now, supervisor });
@@ -229,7 +255,10 @@ function findReferencesTo(
     // A member's reference to themselves is not "someone else"
     if (member === target) continue;
     for (const position of member.positionHistory) {
-      if (position.supervisor && targetEmails.includes(position.supervisor[1])) {
+      if (
+        position.supervisor &&
+        targetEmails.includes(position.supervisor[1])
+      ) {
         references.push({ member, position, kind: "supervisor" });
       }
     }
@@ -269,7 +298,9 @@ function removeMemberDeep(
     return { removed: null, clearedReferences: 0, affectedMembers: 0 };
   }
 
-  const current = references.filter(({ position }) => position.endDate === undefined);
+  const current = references.filter(
+    ({ position }) => position.endDate === undefined,
+  );
   current.forEach(({ position }) => {
     delete position.supervisor;
   });
@@ -319,7 +350,8 @@ function updateMember(
   const [name, primaryEmail] = [member.name, member.emails[0]];
   const stale = references.filter(
     ({ position }) =>
-      position.supervisor?.[0] !== name || position.supervisor?.[1] !== primaryEmail,
+      position.supervisor?.[0] !== name ||
+      position.supervisor?.[1] !== primaryEmail,
   );
   // A fresh tuple per position, so no two positions share one mutable array
   stale.forEach(({ position }) => {

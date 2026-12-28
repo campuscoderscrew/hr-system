@@ -6,9 +6,9 @@ import express, {
   type Response,
 } from "express";
 import session from "express-session";
-import { members } from "../utils/model/data";
+import { members } from "@utils/model/data";
 
-import cors from "cors"
+import cors from "cors";
 import {
   addRole,
   currentPositions,
@@ -17,16 +17,22 @@ import {
   removeMemberDeep,
   updateMember,
   type MemberEdits,
-} from "../utils/model/operations";
-import { currentPositions, type Membership } from "../utils/model/types";
-import { verifyCredentials, requireAuth } from "../utils/auth";
-import { isNonEmptyString, reviveNewMember, validateNewMember } from "./validation";
+} from "@utils/model/operations";
+import { type Membership } from "@utils/model/types";
+import { verifyCredentials, requireAuth } from "@utils/auth";
+import {
+  isNonEmptyString,
+  reviveNewMember,
+  validateNewMember,
+} from "./validation";
 
 const app: Express = express();
 const PORT = 3000;
 const sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret) {
-  console.warn("SESSION_SECRET is not set. Using an insecure dev-only fallback. Copy .env.example to .env and set one.");
+  console.warn(
+    "SESSION_SECRET is not set. Using an insecure dev-only fallback. Copy .env.example to .env and set one.",
+  );
 }
 
 app.use(express.json());
@@ -37,8 +43,8 @@ app.use(
     secret: sessionSecret ?? "dev-only-insecure-secret",
     resave: false,
     saveUninitialized: false,
-    cookie: { secure: false } // Set to true if using HTTPS
-  })
+    cookie: { secure: false }, // Set to true if using HTTPS
+  }),
 );
 
 /**
@@ -57,13 +63,14 @@ function findMember(email: string): Membership | undefined {
 // The first of `emails` already used by a member other than `except`, if any
 function takenEmail(emails: string[], except?: Membership): string | undefined {
   return emails.find((email) =>
-    members.some((member) => member !== except && member.emails.includes(email)),
+    members.some(
+      (member) => member !== except && member.emails.includes(email),
+    ),
   );
 }
 
 // Fields PUT /members/:email may change; see `updateMember` in operations.ts
 const EDITABLE_FIELDS = ["name", "emails", "discord", "github", "desiredRoles"];
-
 
 /**
  * Checks a member-edit body holds only editable fields of the right shape.
@@ -86,13 +93,18 @@ function memberEditError(body: unknown): string | null {
     );
   }
 
-  const { name, emails, discord, github, desiredRoles } = body as Record<string, unknown>;
+  const { name, emails, discord, github, desiredRoles } = body as Record<
+    string,
+    unknown
+  >;
   if (name !== undefined && !isNonEmptyString(name)) {
     return "name must be a non-empty string.";
   }
-  if (
-    !(Array.isArray(emails) && emails.length > 0 && emails.every(isNonEmptyString))
-  ) {
+  if (!(
+    Array.isArray(emails) &&
+    emails.length > 0 &&
+    emails.every(isNonEmptyString)
+  )) {
     return "emails must be a non-empty array of strings.";
   }
   if (discord !== undefined && typeof discord !== "string") {
@@ -103,7 +115,10 @@ function memberEditError(body: unknown): string | null {
   }
   if (
     desiredRoles !== undefined &&
-    !(Array.isArray(desiredRoles) && desiredRoles.every((role) => typeof role === "string"))
+    !(
+      Array.isArray(desiredRoles) &&
+      desiredRoles.every((role) => typeof role === "string")
+    )
   ) {
     return "desiredRoles must be an array of strings.";
   }
@@ -163,13 +178,17 @@ api.post("/members", requireAuth, (req: Request, res: Response) => {
 
   const problems = validateNewMember(member);
   if (problems.length > 0) {
-    res.status(400).json({ error: "This member is invalid.", details: problems });
+    res
+      .status(400)
+      .json({ error: "This member is invalid.", details: problems });
     return;
   }
 
   const taken = takenEmail(member.emails);
   if (taken) {
-    res.status(409).json({ error: `${taken} already belongs to another member.` });
+    res
+      .status(409)
+      .json({ error: `${taken} already belongs to another member.` });
     return;
   }
 
@@ -200,7 +219,9 @@ api.put(
     const edits: MemberEdits = req.body;
     const taken = edits.emails && takenEmail(edits.emails, member);
     if (taken) {
-      res.status(409).json({ error: `${taken} already belongs to another member.` });
+      res
+        .status(409)
+        .json({ error: `${taken} already belongs to another member.` });
       return;
     }
 
@@ -254,16 +275,32 @@ api.put(
       res.status(404).json({ error: `No member has the email ${email}.` });
       return;
     }
-    if (!currentPositions(member).some((position) => position.role === oldRole)) {
-      res.status(409).json({ error: `${member.name} does not currently hold the role ${oldRole}.` });
+    if (
+      !currentPositions(member).some((position) => position.role === oldRole)
+    ) {
+      res
+        .status(409)
+        .json({
+          error: `${member.name} does not currently hold the role ${oldRole}.`,
+        });
       return;
     }
 
-    const updatedMember = moveMemberToTeam(members, email, oldRole, newRole, supervisor);
+    const updatedMember = moveMemberToTeam(
+      members,
+      email,
+      oldRole,
+      newRole,
+      supervisor,
+    );
     if (updatedMember) {
       res.status(200).json(updatedMember);
     } else {
-      res.status(409).json({ error: `${member.name} could not be moved out of ${oldRole}.` });
+      res
+        .status(409)
+        .json({
+          error: `${member.name} could not be moved out of ${oldRole}.`,
+        });
     }
   },
 );
@@ -296,7 +333,10 @@ api.delete(
   (req: Request<{ email: string }>, res: Response) => {
     const email = req.params.email;
     // removeMemberDeep, not removeMember, so no one is left reporting to a deleted member
-    const { removed, clearedReferences, affectedMembers } = removeMemberDeep(members, email);
+    const { removed, clearedReferences, affectedMembers } = removeMemberDeep(
+      members,
+      email,
+    );
 
     if (removed) {
       res.status(200).json({
@@ -339,7 +379,9 @@ app.use(
     // Only client errors are flagged `expose`; never leak a server error's message
     const status = err.status ?? 500;
     if (status >= 500) console.error(err);
-    res.status(status).json({ error: err.expose ? err.message : "Internal server error." });
+    res
+      .status(status)
+      .json({ error: err.expose ? err.message : "Internal server error." });
   },
 );
 
