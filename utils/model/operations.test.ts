@@ -1,15 +1,18 @@
+import { isEqual } from "lodash";
 import { beforeEach, describe, expect, test } from "vitest";
-import { currentPositions, type Membership } from "@utils/model/types.ts";
-import { makeMember, makePosition } from "@utils/model/testing/fixtures";
+
 import {
   addRole,
+  currentPositions,
   getCycles,
   moveMember,
   moveMemberToTeam,
   removeMemberDeep,
   updateMember,
 } from "@utils/model/operations";
-import { isEqual } from "lodash";
+import { makeMember, makePosition } from "@utils/model/testing/fixtures";
+import { type Membership } from "@utils/model/types";
+
 
 describe("`moveMemberToTeam` works as expected", () => {
   let members: Membership[] = [];

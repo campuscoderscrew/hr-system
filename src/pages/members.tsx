@@ -1,10 +1,14 @@
 import React, { createContext, useMemo, useState } from "react";
 
-import type { Department, Membership, OperationsSector, Team } from "@utils/model/types";
 import { members as initialMembers } from "@utils/model/data";
-import { buildOrganization } from "@utils/model/organization";
-
 import { currentPositions, removeMemberDeep } from "@utils/model/operations";
+import { buildOrganization } from "@utils/model/organization";
+import type {
+  Department,
+  Membership,
+  OperationsSector,
+  Team,
+} from "@utils/model/types";
 
 import NavBar from "@src/components/NavBar";
 import { OperationsSectorLayout } from "@src/components/SpreadsheetLayout";
@@ -23,7 +27,9 @@ function describeTenure(member: Membership): string {
   const history = member.positionHistory;
   if (history.length === 0) return "";
 
-  const first = new Date(Math.min(...history.map((p) => p.startDate.getTime())));
+  const first = new Date(
+    Math.min(...history.map((p) => p.startDate.getTime())),
+  );
   const stillActive = history.some((p) => !p.endDate);
   const last = stillActive
     ? null
@@ -43,7 +49,7 @@ export default function Members() {
 
   const handleConfirmDelete = () => {
     if (!pendingDelete) return;
-    
+
     const next = [...appMembers];
     const { removed, clearedReferences, affectedMembers } = removeMemberDeep(
       next,
@@ -158,7 +164,7 @@ export default function Members() {
               // OperationsSectorsLayouts down to TeamsLayouts will have this prop
               onMembersChange={setAppMembers}
               handleMoveTeamAPI={handleMoveTeamAPI}
-              onRequestDelete={(member) => {}} // TODO: Fill with actual method
+              onRequestDelete={setPendingDelete} // TODO: Fill with actual method
             />
           );
         })}
@@ -171,12 +177,14 @@ export default function Members() {
           pendingDelete && (
             <>
               <p>
-                <strong>{pendingDelete.name}</strong> ({pendingDelete.emails.join(", ")})
+                <strong>{pendingDelete.name}</strong> (
+                {pendingDelete.emails.join(", ")})
               </p>
               <p className="mt-2">
                 This permanently removes {pendingDelete.positionHistory.length}{" "}
                 position{pendingDelete.positionHistory.length === 1 ? "" : "s"}
-                {describeTenure(pendingDelete) && ` spanning ${describeTenure(pendingDelete)}`}
+                {describeTenure(pendingDelete) &&
+                  ` spanning ${describeTenure(pendingDelete)}`}
                 . This cannot be undone.
               </p>
             </>

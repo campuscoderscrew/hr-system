@@ -2,16 +2,16 @@ import React, { useEffect, useContext } from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { Routes, Route, Navigate } from "react-router-dom";
-import "./app.css";
+import "@src/app.css";
 
-// import Crew from './src/pages/Crew';
+// import Crew from '@src/src/pages/Crew';
 
-import Members from "./pages/members.js";
-import LoginScreen from "./pages/login.js";
-import ChangePasswordScreen from "./pages/changePassword.js";
+import Members from "@src/pages/members.js";
+import LoginScreen from "@src/pages/login.js";
+import ChangePasswordScreen from "@src/pages/changePassword.js";
 import EmailAuth from "../server/EmailAuth.js";
-import { UserAuthContext, UserAuthProvider } from "./hooks/UserAuthContext.js";
-import RequireLogin from "./components/RequireLogin.js";
+import { UserAuthContext, UserAuthProvider } from "@src/hooks/UserAuthContext.js";
+import RequireLogin from "@src/components/RequireLogin.js";
 
 export default function App() {
   const { currentUser } = useContext(UserAuthContext);
